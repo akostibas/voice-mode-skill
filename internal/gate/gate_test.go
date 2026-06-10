@@ -24,6 +24,7 @@ func TestAnnotationOnlySuppressed(t *testing.T) {
 		{Text: "[BLANK_AUDIO]"},
 		{Text: " [typing]"},
 		{Text: "<cough>"},
+		{Text: "(clears throat)"},
 	}, false)
 	if len(got) != 0 {
 		t.Fatalf("expected no output, got %v", got)

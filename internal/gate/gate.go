@@ -14,7 +14,7 @@ import (
 // annotation matches whisper-style [BLANK_AUDIO]/[Music]/[typing] and
 // pointy-bracket <cough>/<laughter> tokens. Removing these and checking
 // for alphanumerics tells us whether the chunk contained any real speech.
-var annotation = regexp.MustCompile(`\[[^\]]*\]|<[^>]*>`)
+var annotation = regexp.MustCompile(`\[[^\]]*\]|<[^>]*>|\([^)]*\)`)
 
 var alnum = regexp.MustCompile(`[\p{L}\p{N}]`)
 
@@ -38,7 +38,7 @@ func annotationToken(s string) string {
 	if len(s) < 2 {
 		return ""
 	}
-	if (s[0] == '[' && s[len(s)-1] == ']') || (s[0] == '<' && s[len(s)-1] == '>') {
+	if (s[0] == '[' && s[len(s)-1] == ']') || (s[0] == '<' && s[len(s)-1] == '>') || (s[0] == '(' && s[len(s)-1] == ')') {
 		inner := strings.TrimSpace(s[1 : len(s)-1])
 		return strings.Join(strings.Fields(inner), "_")
 	}
