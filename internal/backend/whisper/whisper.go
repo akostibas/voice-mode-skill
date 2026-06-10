@@ -31,6 +31,10 @@ type Options struct {
 	VADThreshold float64
 	// Language is the spoken-language hint (default "en").
 	Language string
+	// KeepContext passes -kc to whisper-stream. Carries text context
+	// across the rolling window so utterances longer than LengthMs
+	// retain their beginning instead of having it roll off the buffer.
+	KeepContext bool
 	// RawLogPath, if set, is used instead of a temp file for whisper's
 	// `-f` output. The file is created/truncated on Start and kept
 	// around after exit for debugging. When empty, a temp file is used
@@ -105,14 +109,18 @@ func (w *whisperBackend) Start(ctx context.Context) (<-chan backend.Utterance, e
 	// goroutine wind down together).
 	runCtx, cancel := context.WithCancel(ctx)
 
-	whisperCmd := exec.CommandContext(runCtx, "whisper-stream",
+	args := []string{
 		"-m", w.opts.ModelPath,
 		"-f", rawPath,
 		"--step", strconv.Itoa(w.opts.StepMs),
 		"--length", strconv.Itoa(w.opts.LengthMs),
 		"--vad-thold", strconv.FormatFloat(w.opts.VADThreshold, 'f', 2, 64),
 		"-l", w.opts.Language,
-	)
+	}
+	if w.opts.KeepContext {
+		args = append(args, "-kc")
+	}
+	whisperCmd := exec.CommandContext(runCtx, "whisper-stream", args...)
 	whisperCmd.Stdout = io.Discard
 	whisperCmd.Stderr = io.Discard
 

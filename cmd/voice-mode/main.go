@@ -75,13 +75,14 @@ func runStart(args []string) int {
 	lengthMs := fs.Int("length", 8000, "whisper rolling-window length (ms)")
 	vad := fs.Float64("vad", 0.6, "whisper voice-activity threshold")
 	language := fs.String("language", "en", "spoken-language hint")
+	keepContext := fs.Bool("keep-context", true, "carry whisper text context across buffer slides (preserves start of long utterances)")
 	rawLog := fs.String("raw-log", "", "(debug) keep whisper's raw -f output at this path instead of a temp file")
 
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 
-	b, err := buildBackend(*backendName, *modelPath, *stepMs, *lengthMs, *vad, *language, *rawLog)
+	b, err := buildBackend(*backendName, *modelPath, *stepMs, *lengthMs, *vad, *language, *rawLog, *keepContext)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "voice-mode: %v\n", err)
 		return 1
@@ -145,7 +146,7 @@ func runStatus(args []string) int {
 	return 0
 }
 
-func buildBackend(name, modelPath string, stepMs, lengthMs int, vad float64, language, rawLog string) (backend.Backend, error) {
+func buildBackend(name, modelPath string, stepMs, lengthMs int, vad float64, language, rawLog string, keepContext bool) (backend.Backend, error) {
 	switch name {
 	case "whisper":
 		if modelPath == "" {
@@ -158,6 +159,7 @@ func buildBackend(name, modelPath string, stepMs, lengthMs int, vad float64, lan
 			LengthMs:     lengthMs,
 			VADThreshold: vad,
 			Language:     language,
+			KeepContext:  keepContext,
 			RawLogPath:   rawLog,
 		})
 	default:
